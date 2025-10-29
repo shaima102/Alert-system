@@ -279,3 +279,48 @@ cancelBtn.addEventListener("click", closeModal);
 // تهيئة أولية
 // -------------------------------
 render();
+// -------------------------------
+// إحصائيات الطلاب — تفاعلية كاملة
+// -------------------------------
+function updateStats() {
+  const currentAlerts = alerts.filter(a => a.course === currentCourse);
+  const openedBar = document.getElementById("openedBar");
+  const submittedBar = document.getElementById("submittedBar");
+  const openedPercent = document.getElementById("openedPercent");
+  const submittedPercent = document.getElementById("submittedPercent");
+
+  if (currentAlerts.length === 0) {
+    openedBar.style.width = "0%";
+    submittedBar.style.width = "0%";
+    openedPercent.textContent = "0% (0)";
+    submittedPercent.textContent = "0% (0)";
+    return;
+  }
+
+  // حالات التنبيهات
+  const total = currentAlerts.length;
+  const opened = currentAlerts.filter(a => a.status === "red" || a.status === "green").length;
+  const submitted = currentAlerts.filter(a => a.status === "green").length;
+  const notSubmitted = total - submitted;
+
+  // حساب النسب
+  const openedRatio = Math.round((opened / total) * 100);
+  const submittedRatio = Math.round((submitted / total) * 100);
+
+  // تحديث العرض
+  openedBar.style.width = openedRatio + "%";
+  submittedBar.style.width = submittedRatio + "%";
+  openedPercent.textContent = `${openedRatio}% (${opened} من ${total})`;
+  submittedPercent.textContent = `${submittedRatio}% (${submitted} سلموا / ${notSubmitted} لم يسلموا)`;
+}
+
+// تحديث render بحيث يستدعي الإحصائيات دائمًا
+const oldRender = render;
+render = function() {
+  oldRender();
+  updateStats();
+};
+
+// استدعاء أولي
+updateStats();
+
